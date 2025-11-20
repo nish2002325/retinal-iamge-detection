@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile - Retina Health System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        /* CSS Variables - Matching the unified template from dashboard_patient.html */
+        :root {
+            --primary-blue: #0066CC;
+            --primary-dark: #004C99;
+            --success-green: #00A86B;
+            --danger-red: #E63946;
+            --warning-amber: #F77F00;
+            --bg-light: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A202C;
+            --text-secondary: #4A5568;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+            --sidebar-width: 280px; /* Use 280px from dashboard */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.3) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgShift 15s ease infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Modern Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            padding: 0;
+            box-shadow: var(--shadow-lg);
+            z-index: 1050;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            left: calc(-1 * var(--sidebar-width));
+        }
+        
+        /* Sidebar Header */
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+        }
+
+        .sidebar-header h4 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header h4 i {
+            font-size: 1.8rem;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-section-title {
+            padding: 20px 25px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-primary);
+            padding: 14px 25px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-left: 3px solid transparent;
+            margin: 2px 0;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar .nav-link:hover {
+            background: var(--bg-light);
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(0, 102, 204, 0.1) 0%, transparent 100%);
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .logout-link {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .logout-link .nav-link {
+            color: var(--danger-red);
+            font-weight: 600;
+        }
+
+        .logout-link .nav-link:hover {
+            background: rgba(230, 57, 70, 0.1);
+            border-left-color: var(--danger-red);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-top: 100px; /* Space for the fixed topbar */
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+            width: 100%;
+        }
+        
+        /* Modern Topbar */
+        .topbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px 35px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            z-index: 1040;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .toggle-btn {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-btn:hover {
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+            transform: scale(1.05);
+        }
+        
+        .welcome-text {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .welcome-text span {
+            color: var(--primary-blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 35px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Modern Cards (Matching dashboard) */
+        .medical-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            max-width: 800px; /* Constrain width for profile content */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .medical-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .card-header-custom {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        .card-icon.primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+        }
+        
+        .card-icon.info {
+             background: linear-gradient(135deg, #17A2B8, #0D7D9A); /* Using info color for profile icon */
+        }
+
+        .card-icon.warning {
+             background: linear-gradient(135deg, #F77F00, #D97000); /* For prescriptions card */
+        }
+
+        .card-title-custom {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        /* Modern Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-control, .form-select {
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: var(--bg-light);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+            background: #fff;
+        }
+        
+        .readonly-field {
+            background-color: var(--border-color) !important; 
+            color: var(--text-secondary) !important;
+            cursor: not-allowed;
+            font-weight: 500;
+        }
+
+        /* Modern Buttons */
+        .btn-custom {
+            border-radius: 10px;
+            padding: 12px 28px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-custom.btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+        }
+
+        /* Modern Table */
+        .table-modern {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-modern thead {
+            background: var(--bg-light);
+        }
+
+        .table-modern th {
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            padding: 16px;
+            border: none;
+        }
+
+        .table-modern td {
+            padding: 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-modern tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-modern tbody tr:hover {
+            background: var(--bg-light);
+        }
+        
+        /* Alert Messages */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        /* Empty State Styling */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .empty-state h5 {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .main-content.expanded {
+                /* For consistency with dashboard.html's expanded class */
+                margin-left: 0; 
+            }
+
+            .topbar {
+                left: 0;
+                width: 100%;
+                padding: 15px 20px;
+            }
+
+            .content-container {
+                padding: 20px;
+            }
+
+            .medical-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h4><i class="fas fa-eye"></i> Retina Health</h4>
+    </div>
+    
+    <div class="sidebar-nav">
+      <div class="nav-section-title">Main Menu</div>
+      <ul class="nav flex-column">
+        <li><a href="{{ url_for('patient_dashboard') }}" class="nav-link">
+          <i class="fas fa-home"></i><span>Dashboard</span>
+        </a></li>
+        <li><a href="{{ url_for('patient_dashboard') }}#upload-section" class="nav-link">
+          <i class="fas fa-upload"></i><span>Upload Retina</span>
+        </a></li>
+        <li><a href="{{ url_for('patient_dashboard') }}#appointments" class="nav-link">
+          <i class="fas fa-calendar-alt"></i><span>Appointments</span>
+        </a></li>
+        <li><a href="{{ url_for('chatbot') }}" class="nav-link">
+          <i class="fas fa-robot"></i><span>AI Assistant</span>
+        </a></li>
+      </ul>
+
+      <div class="nav-section-title">Account</div>
+      <ul class="nav flex-column">
+        <li><a href="{{ url_for('patient_profile') }}" class="nav-link active">
+          <i class="fas fa-user-circle"></i><span>My Profile</span>
+        </a></li>
+      </ul>
+
+      <ul class="nav flex-column logout-link">
+        <li><a href="{{ url_for('logout') }}" class="nav-link">
+          <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a></li>
+      </ul>
+    </div>
+</div>
+
+<div class="main-content" id="mainContent">
+    <div class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button class="toggle-btn" id="toggleSidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h5 class="welcome-text">Welcome back, <span>{{ session['patient_name'] }}</span></h5>
+      </div>
+      <div class="topbar-right">
+        <a href="{{ url_for('logout') }}" class="btn btn-custom btn-danger">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+        <div class="user-avatar">
+          {{ session['patient_name'][0].upper() }}
+        </div>
+      </div>
+    </div>
+
+    <div class="content-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert" style="max-width: 800px; margin: 0 auto 30px auto;">
+                        <i class="fas fa-info-circle me-2"></i>{{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="medical-card">
+            <div class="card-header-custom">
+                <div class="card-icon info">
+                    <i class="fas fa-user-edit"></i>
+                </div>
+                <div>
+                    <h5 class="card-title-custom">Update Profile</h5>
+                    <p class="text-secondary mb-0" style="font-size: 0.9rem;">Manage your personal and medical information</p>
+                </div>
+            </div>
+            
+            <form method="POST" class="profile-form">
+                
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Name</label>
+                        <input type="text" id="name" name="name" value="{{ patient.name }}" class="form-control readonly-field" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" value="{{ patient.email }}" class="form-control readonly-field" readonly>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        <label for="age" class="form-label">Age</label>
+                        <input type="number" id="age" name="age" value="{{ patient.age or '' }}" class="form-control" placeholder="Enter your age">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="gender" class="form-label">Gender</label>
+                        <select id="gender" name="gender" class="form-select">
+                            <option value="">Select Gender</option>
+                            <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        <label for="phone_number" class="form-label">Phone Number</label>
+                        <input type="text" id="phone_number" name="phone_number" value="{{ patient.phone_number or '' }}" class="form-control" placeholder="e.g., +15551234567">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="blood_group" class="form-label">Blood Group</label>
+                        <select id="blood_group" name="blood_group" class="form-select">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+" {% if patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                            <option value="O+" {% if patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" id="address" name="address" value="{{ patient.address or '' }}" class="form-control" placeholder="Enter your full address">
+                </div>
+                
+                <div class="d-grid gap-2 col-md-4 mx-auto">
+                    <button type="submit" class="btn btn-custom btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="medical-card">
+            <div class="card-header-custom">
+                <div class="card-icon warning">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                </div>
+                <div>
+                    <h5 class="card-title-custom">Prescription History</h5>
+                    <p class="text-secondary mb-0" style="font-size: 0.9rem;">A record of your medical prescriptions</p>
+                </div>
+            </div>
+            
+            {% if prescriptions %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Date Prescribed</th>
+                                <th>Medication & Dosage</th>
+                                <th>Prescribed By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in prescriptions %}
+                            <tr>
+                                <td>{{ p.date_prescribed.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    <strong>{{ p.medication_name }}</strong><br>
+                                    <small class="text-muted">{{ p.dosage }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fas fa-user-md text-primary"></i>
+                                        Dr. {{ p.doctor_name }}
+                                        <small class="text-muted">({{ p.specialization }})</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('download_prescription', prescription_id=p.prescription_id) }}" class="btn btn-sm btn-primary btn-custom" style="padding: 6px 15px;">
+                                        <i class="fas fa-download"></i> View/Download
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                  <i class="fas fa-file-alt"></i>
+                  <h5>No Prescriptions Found</h5>
+                  <p class="text-muted mb-0">Your prescription history will appear here after a consultation.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    const mainContent = document.getElementById('mainContent');
+    const topbar = document.getElementById('topbar');
+    const sidebarWidth = '280px'; // Matching the CSS variable
+
+    function updateLayout() {
+        const isCollapsed = sidebar.classList.contains('collapsed');
+        
+        if (isCollapsed) {
+            // Sidebar is hidden (collapsed or mobile): Main content full width, Topbar full width
+            mainContent.style.marginLeft = '0px';
+            mainContent.style.width = '100%';
+            topbar.style.left = '0px';
+            topbar.style.width = '100%';
+        } else {
+            // Sidebar is visible: Main content shifted, Topbar shifted
+            mainContent.style.marginLeft = sidebarWidth;
+            mainContent.style.width = `calc(100% - ${sidebarWidth})`;
+            topbar.style.left = sidebarWidth;
+            topbar.style.width = `calc(100% - ${sidebarWidth})`;
+        }
+
+        // Apply expanded class to main content for consistency (though margin-left does the heavy lifting)
+        mainContent.classList.toggle('expanded', isCollapsed); 
+    }
+    
+    toggleSidebar.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        updateLayout();
+    });
+
+    // Initial state and resize handling
+    window.addEventListener('load', () => {
+        if (window.innerWidth < 992) {
+            // Mobile view: start hidden (collapsed)
+            sidebar.classList.add('collapsed');
+        } else {
+            // Desktop view: start visible
+            sidebar.classList.remove('collapsed');
+        }
+        updateLayout();
+    });
+    
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 992) {
+            // Ensure sidebar is visible on desktop on resize
+            sidebar.classList.remove('collapsed');
+        } 
+        updateLayout();
+    });
+</script>
+</body>
+</html>

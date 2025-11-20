@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - RetinaAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #ec4899;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --dark: #0f172a;
+      --dark-light: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-size: 400% 400%;
+      animation: gradientFlow 15s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .glass-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(100px);
+      z-index: -1;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.5rem 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .content-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8rem 2rem 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .page-badge {
+      display: inline-block;
+      padding: 0.5rem 1.5rem;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 50px;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-header h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-header p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .about-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .about-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .about-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-card h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .about-card p {
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .mission-section {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .mission-section h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .mission-section p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .team-section {
+      text-align: center;
+      margin-top: 4rem;
+    }
+
+    .team-section h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 3rem;
+      color: var(--text);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .team-member {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .team-member:hover {
+      transform: translateY(-5px);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .team-avatar {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 1rem;
+    }
+
+    .team-member h4 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .team-member .role {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .team-member p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    footer p {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .page-header h1 {
+        font-size: 2.5rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="animated-bg"></div>
+  <div class="glass-layer"></div>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <span>Retina<span class="gradient-text">AI</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}#features">Features</a></li>
+        <li><a href="{{ url_for('about') }}" class="active">About</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content-section">
+    <div class="page-header">
+      <div class="page-badge">
+        <i class="fas fa-info-circle"></i> About Us
+      </div>
+      <h1>About <span class="gradient-text">RetinaAI</span></h1>
+      <p>Pioneering the future of medical diagnostics through artificial intelligence and advanced retinal imaging technology</p>
+    </div>
+
+    <div class="mission-section">
+      <h2>Our Mission</h2>
+      <p>
+        At RetinaAI, we're revolutionizing healthcare by making advanced diagnostic tools accessible to everyone. 
+        Our mission is to leverage cutting-edge artificial intelligence to detect Diabetic Retinopathy and 
+        Cardiovascular Disease early, enabling timely intervention and saving lives.
+      </p>
+      <p>
+        We believe that quality healthcare should be available to all, regardless of location or resources. 
+        Through our AI-powered platform, we're democratizing access to world-class diagnostic capabilities, 
+        helping doctors make faster, more accurate decisions, and empowering patients to take control of their health.
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-microscope"></i>
+        </div>
+        <h3>Advanced Research</h3>
+        <p>
+          Our AI models are built on years of medical research and trained on millions of retinal images, 
+          ensuring the highest accuracy in disease detection and risk assessment.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-hospital"></i>
+        </div>
+        <h3>Clinical Excellence</h3>
+        <p>
+          We work closely with leading medical institutions and healthcare professionals to ensure 
+          our technology meets the highest clinical standards and delivers real-world impact.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3>Patient-Centered</h3>
+        <p>
+          Every feature we build is designed with patients in mind, ensuring ease of use, 
+          clear communication of results, and seamless integration with existing healthcare workflows.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3>Data Security</h3>
+        <p>
+          We maintain the highest standards of data protection and privacy, with full HIPAA compliance 
+          and enterprise-grade security measures to protect patient information.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-globe"></i>
+        </div>
+        <h3>Global Impact</h3>
+        <p>
+          Our platform is designed to scale globally, bringing world-class diagnostic capabilities 
+          to underserved communities and regions with limited access to specialist care.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <div class="about-icon">
+          <i class="fas fa-lightbulb"></i>
+        </div>
+        <h3>Continuous Innovation</h3>
+        <p>
+          We're constantly improving our AI models and expanding our diagnostic capabilities, 
+          staying at the forefront of medical AI technology and research.
+        </p>
+      </div>
+    </div>
+
+    <div class="team-section">
+      <h2>Meet Our Team</h2>
+      <div class="team-grid">
+        <div class="team-member">
+          <div class="team-avatar">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <h4>Dr. Sarah Chen</h4>
+          <p class="role">Chief Medical Officer</p>
+          <p>Ophthalmologist with 15+ years of experience in retinal disease diagnosis and treatment</p>
+        </div>
+
+        <div class="team-member">
+          <div class="team-avatar">
+            <i class="fas fa-laptop-code"></i>
+          </div>
+          <h4>Alex Kumar</h4>
+          <p class="role">Lead AI Engineer</p>
+          <p>PhD in Machine Learning, specializing in medical image analysis and deep learning</p>
+        </div>
+
+        <div class="team-member">
+          <div class="team-avatar">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h4>Maria Rodriguez</h4>
+          <p class="role">Head of Research</p>
+          <p>Biomedical researcher focused on cardiovascular disease detection and prevention</p>
+        </div>
+
+        <div class="team-member">
+          <div class="team-avatar">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h4>James Wilson</h4>
+          <p class="role">Security & Compliance</p>
+          <p>Healthcare IT security expert ensuring HIPAA compliance and data protection</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 RetinaAI Medical Intelligence Platform. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

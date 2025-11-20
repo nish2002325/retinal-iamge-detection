@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - Retina Health</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Simple styling for the appointments table */
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 900px; margin: 50px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #007bff; text-align: center; margin-bottom: 20px; }
+        .alert { padding: 10px; margin-bottom: 20px; border-radius: 4px; }
+        .alert-info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .appointment-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .appointment-table th, .appointment-table td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        .appointment-table th { background-color: #007bff; color: white; }
+        .appointment-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .status-Pending { color: orange; font-weight: bold; }
+        .status-Confirmed { color: green; font-weight: bold; }
+        .status-Completed { color: #6c757d; font-weight: bold; }
+        .btn-back { display: block; width: 150px; margin: 20px auto 0; padding: 10px; text-align: center; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 My Appointments</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if appointments %}
+            <table class="appointment-table">
+                <thead>
+                    <tr>
+                        <th>Appointment ID</th>
+                        <th>Doctor</th>
+                        <th>Appointment Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.appointment_id }}</td>
+                        <td>Dr. {{ appt.doctor_name }}</td>
+                        <td>{{ appt.appointment_time }}</td>
+                        <td>
+                            <span class="status-{{ appt.status }}">{{ appt.status }}</span>
+                        </td>
+                        <td>
+                            {% if appt.status != 'Pending' %}
+                                <a href="{{ url_for('download_report', appointment_id=appt.appointment_id) }}" class="btn btn-sm btn-primary">Download Report</a>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info">You have no appointments booked yet.</div>
+        {% endif %}
+
+        <a href="{{ url_for('patient_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="btn-back" style="background-color: #dc3545;">Logout</a>
+    </div>
+</body>
+</html>

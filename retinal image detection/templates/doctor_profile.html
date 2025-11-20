@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile - Retina Health System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #0066CC;
+            --primary-dark: #004C99;
+            --success-green: #00A86B;
+            --danger-red: #E63946;
+            --warning-amber: #F77F00;
+            --info-cyan: #00B4D8;
+            --bg-light: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A202C;
+            --text-secondary: #4A5568;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.3) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgShift 15s ease infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Modern Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            padding: 0;
+            box-shadow: var(--shadow-lg);
+            z-index: 1050;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            left: -280px;
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+        }
+
+        .sidebar-header h4 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header h4 i {
+            font-size: 1.8rem;
+        }
+
+        .doctor-info {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-light);
+        }
+
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .doctor-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .doctor-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-section-title {
+            padding: 20px 25px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-primary);
+            padding: 14px 25px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-left: 3px solid transparent;
+            margin: 2px 0;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar .nav-link:hover {
+            background: var(--bg-light);
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(0, 102, 204, 0.1) 0%, transparent 100%);
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .logout-link {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .logout-link .nav-link {
+            color: var(--danger-red);
+            font-weight: 600;
+        }
+
+        .logout-link .nav-link:hover {
+            background: rgba(230, 57, 70, 0.1);
+            border-left-color: var(--danger-red);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Modern Topbar */
+        .topbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px 35px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .toggle-btn {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .toggle-btn:hover {
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+            transform: scale(1.05);
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 35px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            padding: 0;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
+            padding: 40px 35px;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 3rem;
+            margin: 0 auto 20px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-header h2 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .profile-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .profile-body {
+            padding: 35px;
+        }
+
+        /* Alert Messages */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert i {
+            font-size: 1.2rem;
+        }
+
+        /* Form Styling */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--primary-blue);
+        }
+
+        .form-control, .form-select {
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: var(--bg-light);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+            background: #fff;
+            outline: none;
+        }
+
+        .form-control:read-only {
+            background-color: #f0f0f0;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .readonly-badge {
+            display: inline-block;
+            background: rgba(0, 102, 204, 0.1);
+            color: var(--primary-blue);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* Buttons */
+        .btn-update {
+            background: linear-gradient(135deg, var(--success-green), #008F5A);
+            color: #fff;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-back {
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            background: #fff;
+            color: var(--primary-blue);
+            border-color: var(--primary-blue);
+            transform: translateX(-4px);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(0, 102, 204, 0.1));
+            border-left: 4px solid var(--primary-blue);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .info-box i {
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -280px;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-container {
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 15px 20px;
+            }
+
+            .profile-body {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-stethoscope"></i> Doctor Portal</h4>
+        </div>
+        
+        <div class="doctor-info">
+            <div class="doctor-avatar">{{ session.doctor_name[0] if session.doctor_name else 'D' }}</div>
+            <div class="doctor-name">Dr. {{ session.doctor_name }}</div>
+            <div class="doctor-role">{{ doctor.specialization if doctor.specialization else 'Ophthalmologist' }}</div>
+        </div>
+        
+        <div class="sidebar-nav">
+            <div class="nav-section-title">Main Menu</div>
+            <ul class="nav flex-column">
+                <li><a href="{{ url_for('doctor_dashboard') }}" class="nav-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a></li>
+            </ul>
+
+            <div class="nav-section-title">Account</div>
+            <ul class="nav flex-column">
+                <li><a href="{{ url_for('doctor_profile') }}" class="nav-link active">
+                    <i class="fas fa-user-circle"></i><span>My Profile</span>
+                </a></li>
+            </ul>
+
+            <ul class="nav flex-column logout-link">
+                <li><a href="{{ url_for('logout') }}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="toggle-btn" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">My Profile</h1>
+                    <p class="page-subtitle mb-0">Manage your professional information</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-container">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar-large">{{ doctor.name[0] if doctor.name else 'D' }}</div>
+                    <h2>Dr. {{ doctor.name }}</h2>
+                    <p><i class="fas fa-envelope me-2"></i>{{ doctor.email }}</p>
+                </div>
+
+                <div class="profile-body">
+                    <div class="info-box">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> Your name and email are registered credentials and cannot be changed. You can update your specialization below.
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-user"></i> Full Name
+                                <span class="readonly-badge">Read-only</span>
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ doctor.name }}" readonly>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email Address
+                                <span class="readonly-badge">Read-only</span>
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ doctor.email }}" readonly>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="specialization" class="form-label">
+                                <i class="fas fa-user-md"></i> Medical Specialization
+                            </label>
+                            <select class="form-select" id="specialization" name="specialization" required>
+                                <option value="General" {% if doctor.specialization == 'General' %}selected{% endif %}>General Practitioner</option>
+                                <option value="Ophthalmology" {% if doctor.specialization == 'Ophthalmology' %}selected{% endif %}>Ophthalmology (Eye Specialist)</option>
+                                <option value="Cardiology" {% if doctor.specialization == 'Cardiology' %}selected{% endif %}>Cardiology (Heart Specialist)</option>
+                                <option value="Endocrinology" {% if doctor.specialization == 'Endocrinology' %}selected{% endif %}>Endocrinology (Diabetes/Hormone Specialist)</option>
+                                <option value="Internal Medicine" {% if doctor.specialization == 'Internal Medicine' %}selected{% endif %}>Internal Medicine</option>
+                                <option value="Neurology" {% if doctor.specialization == 'Neurology' %}selected{% endif %}>Neurology</option>
+                                <option value="Surgery" {% if doctor.specialization == 'Surgery' %}selected{% endif %}>Surgery</option>
+                                {% if doctor.specialization not in ['General', 'Ophthalmology', 'Cardiology', 'Endocrinology', 'Internal Medicine', 'Neurology', 'Surgery'] %}
+                                <option value="{{ doctor.specialization }}" selected>{{ doctor.specialization }} (Current)</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-update">
+                            <i class="fas fa-save"></i> Update Specialization
+                        </button>
+                    </form>
+
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar Toggle
+        const toggleBtn = document.getElementById('toggleSidebar');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+
+        toggleBtn.addEventListener('click', function() {
+            if (window.innerWidth <= 992) {
+                sidebar.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        });
+
+        // Close sidebar on mobile when clicking outside
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 992) {
+                if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Alert auto-dismiss
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Retina Health Report</h2>
+
+        <p><strong>Patient:</strong> {{ patient_name }}</p>
+        <p><strong>Doctor:</strong> {{ doctor_name }} ({{ doctor_email }})</p>
+        <p><strong>Appointment:</strong> {{ appointment_time }} | Status: {{ appointment_status }}</p>
+
+        <h3>Predictions:</h3>
+        <ul>
+            <li>Diabetic Retinopathy: {{ dr_result }}</li>
+            <li>Cardiovascular Risk: {{ cvd_result }}</li>
+        </ul>
+
+        {% if image_path %}
+        <h3>Uploaded Image:</h3>
+        <img src="{{ url_for('static', filename='uploads/' + image_filename) }}" alt="Retina Image" width="400">
+        {% endif %}
+
+        <br><br>
+        <a href="{{ url_for('download_report', appointment_id=appointment_id) }}" class="btn">Download PDF</a>
+        <br><br>
+        <a href="{{ url_for('patient_dashboard') }}">Back to Dashboard</a>
+    </div>
+</body>
+</html>
